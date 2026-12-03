@@ -1,0 +1,7 @@
+﻿<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CubeSort.Core/CubeSort.Core.csproj" />
+    <Project Path="src/CubeSort.Benchmark/CubeSort.Benchmark.csproj" />
+    <Project Path="src/CubeSort.WinForms/CubeSort.WinForms.csproj" />
+  </Folder>
+</Solution>

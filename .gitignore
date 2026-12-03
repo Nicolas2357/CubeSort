@@ -1,0 +1,32 @@
+﻿# Visual Studio
+.vs/
+*.user
+*.suo
+*.userprefs
+*.rsuser
+
+# Compilación
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Ll]og/
+*.pdb
+
+# NuGet
+*.nupkg
+packages/
+project.lock.json
+
+# Rider / VS Code
+.idea/
+.vscode/
+
+# Resultados del benchmark
+resultados*.csv
+
+# Sistema
+Thumbs.db
+.DS_Store
