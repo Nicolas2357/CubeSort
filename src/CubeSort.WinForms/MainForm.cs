@@ -18,6 +18,7 @@ public sealed partial class MainForm : Form
     private readonly Label _lblTiempo = NewStat();
     private readonly Label _lblComparaciones = NewStat();
     private readonly Label _lblMovimientos = NewStat();
+    private readonly Label _lblCubo = NewStat();
     private readonly Label _lblValidacion = NewStat();
 
     public MainForm()
@@ -46,7 +47,7 @@ public sealed partial class MainForm : Form
         listas.Controls.Add(_lstOriginal, 0, 1);
         listas.Controls.Add(_lstOrdenada, 1, 1);
         var stats = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, Padding = new Padding(6) };
-        stats.Controls.AddRange([_lblTiempo, _lblComparaciones, _lblMovimientos, _lblValidacion]);
+        stats.Controls.AddRange([_lblTiempo, _lblComparaciones, _lblMovimientos, _lblCubo, _lblValidacion]);
         Controls.Add(listas);
         Controls.Add(stats);
         Controls.Add(barra);

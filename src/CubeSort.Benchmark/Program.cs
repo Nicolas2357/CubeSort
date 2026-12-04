@@ -1,4 +1,5 @@
-﻿using CubeSort.Benchmark;
+﻿using CubeSort.Core;
+using CubeSort.Core.Benchmarking;
 using CubeSort.Core;
 
 int reps = 3;
@@ -27,21 +28,22 @@ SortDirection[] directions = onlyAscending
 Console.WriteLine("=== Benchmark CubeSort ===");
 Console.WriteLine($"Repeticiones por caso: {reps} (se reporta el tiempo promedio)");
 Console.WriteLine($"Prueba de estabilidad: {(SortValidator.IsStable() ? "OK" : "FALLÓ")}");
+Console.WriteLine($"Frecuencia de Stopwatch: {System.Diagnostics.Stopwatch.Frequency:N0} ticks por segundo");
 Console.WriteLine();
 
-const string Format = "{0,-8} {1,-10} {2,-12} {3,9} {4,12} {5,14} {6,14} {7,7}";
-Console.WriteLine(Format, "Tipo", "Escenario", "Dirección", "Tamaño", "Tiempo(ms)", "Comparaciones", "Movimientos", "Válido");
-Console.WriteLine(new string('-', 94));
+const string Format = "{0,-8} {1,-10} {2,-12} {3,9} {4,12} {5,12} {6,14} {7,14} {8,7}";
+Console.WriteLine(Format, "Tipo", "Escenario", "Dirección", "Tamaño", "Tiempo(ms)", "Ticks", "Comparaciones", "Movimientos", "Válido");
+Console.WriteLine(new string('-', 107));
 
 var runner = new BenchmarkRunner(reps, directions);
 runner.RowCompleted += r => Console.WriteLine(Format,
-    r.Tipo, r.Escenario, r.Direccion, r.Tamano.ToString("N0"), r.TiempoMs.ToString("F3"),
-    r.Comparaciones.ToString("N0"), r.Movimientos.ToString("N0"), r.Valido ? "Sí" : "NO");
+   r.Tipo.ToString().ToLowerInvariant(), r.Escenario, r.Direccion, r.Tamano.ToString("N0"), r.TiempoMs.ToString("F3"), r.TiempoTicks.ToString("N0"),
+
+ r.Comparaciones.ToString("N0"), r.Movimientos.ToString("N0"), r.Valido ? "Sí" : "NO");
 
 runner.RunAll();
 
-CsvExporter.Write(output, runner.Rows);
-
+BenchmarkCsv.Write(output, runner.Rows);
 int invalid = runner.Rows.Count(r => !r.Valido);
 Console.WriteLine();
 Console.WriteLine($"Casos ejecutados: {runner.Rows.Count}. Inválidos: {invalid}.");

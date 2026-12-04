@@ -3,17 +3,24 @@
 namespace CubeSort.Core;
 
 /// <summary>
-/// Punto de entrada de CubeSort (Gert Boddaert, 2014).
+/// Punto de entrada de CubeSort. El nombre proviene de Cypher y Sanz (1992); esta versión
+/// sigue la implementación de Igor van den Hoven (2014), basada en un "binary cube".
 /// Uso: CubeSorter.Sort(datos) con IComparable&lt;T&gt; o CubeSorter.Sort(datos, comparison).
 /// El arreglo de entrada no se modifica; se devuelve una copia ordenada.
 /// </summary>
 public static class CubeSorter
 {
-    /// <summary>Capacidad de cada bloque de claves (eje X).</summary>
-    public const int DefaultBlockCapacity = 64;
+    /// <summary>Valor para que el tamaño de los ejes se calcule a partir de n.</summary>
+    public const int AutoCapacity = 0;
 
-    /// <summary>Capacidad de bloques por plano (eje Y).</summary>
-    public const int DefaultPlaneCapacity = 64;
+    /// <summary>Tamaño mínimo de un eje.</summary>
+    public const int MinCapacity = 8;
+
+    /// <summary>
+    /// Lado del cubo: raíz cúbica de n (mínimo 8). Así los tres ejes crecen
+    /// de forma pareja y la estructura se parece a un cubo.
+    /// </summary>
+    public static int CubeSideFor(int n) => Math.Max(MinCapacity, (int)Math.Ceiling(Math.Cbrt(n)));
 
     public static SortResult<T> Sort<T>(T[] data, SortDirection direction = SortDirection.Ascendente)
         where T : IComparable<T>
@@ -23,11 +30,15 @@ public static class CubeSorter
         T[] data,
         Comparison<T> comparison,
         SortDirection direction = SortDirection.Ascendente,
-        int blockCapacity = DefaultBlockCapacity,
-        int planeCapacity = DefaultPlaneCapacity)
+        int blockCapacity = AutoCapacity,
+        int planeCapacity = AutoCapacity)
     {
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(comparison);
+
+        int side = CubeSideFor(data.Length);
+        if (blockCapacity == AutoCapacity) blockCapacity = side;
+        if (planeCapacity == AutoCapacity) planeCapacity = side;
         ArgumentOutOfRangeException.ThrowIfLessThan(blockCapacity, 4);
         ArgumentOutOfRangeException.ThrowIfLessThan(planeCapacity, 4);
 
@@ -44,7 +55,7 @@ public static class CubeSorter
         cube.CopyTo(sorted);
 
         stopwatch.Stop();
-        var stats = new SortStatistics(data.Length, comparer.Count, cube.Movements, stopwatch.Elapsed);
+        var stats = new SortStatistics(data.Length, comparer.Count, cube.Movements, stopwatch.ElapsedTicks, blockCapacity);
         return new SortResult<T>(sorted, stats);
     }
 }

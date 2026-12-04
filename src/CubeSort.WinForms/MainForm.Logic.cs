@@ -63,9 +63,10 @@ public sealed partial class MainForm
             var (ordenado, stats, valido) = await Task.Run(() => Ordenar(datos, tipo, direccion));
             Llenar(_lstOrdenada, ordenado);
             _lblOrdenada.Text = $"Lista ordenada ({direccion})";
-            _lblTiempo.Text = $"Tiempo: {stats.ElapsedMilliseconds:F3} ms";
+            _lblTiempo.Text = $"Tiempo: {stats.ElapsedMilliseconds:F3} ms ({stats.ElapsedTicks:N0} ticks)";
             _lblComparaciones.Text = $"Comparaciones: {stats.Comparisons:N0}";
             _lblMovimientos.Text = $"Movimientos: {stats.Movements:N0}";
+            _lblCubo.Text = $"Lado del cubo: {stats.CubeSide}";
             _lblValidacion.Text = valido ? "Verificación: correcto" : "Verificación: ERROR";
             _lblValidacion.ForeColor = valido ? Color.DarkGreen : Color.Firebrick;
         }
@@ -117,6 +118,7 @@ public sealed partial class MainForm
         _lblTiempo.Text = "Tiempo: -";
         _lblComparaciones.Text = "Comparaciones: -";
         _lblMovimientos.Text = "Movimientos: -";
+        _lblCubo.Text = "Lado del cubo: -";
         _lblValidacion.Text = "Verificación: -";
         _lblValidacion.ForeColor = SystemColors.ControlText;
     }
