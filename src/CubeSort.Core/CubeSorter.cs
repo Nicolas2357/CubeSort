@@ -58,4 +58,56 @@ public static class CubeSorter
         var stats = new SortStatistics(data.Length, comparer.Count, cube.Movements, stopwatch.ElapsedTicks, blockCapacity);
         return new SortResult<T>(sorted, stats);
     }
+
+    /// <summary>Máximo de elementos para la animación paso a paso.</summary>
+    public const int MaxTraceElements = 60;
+
+    /// <summary>
+    /// Ordena registrando cada paso (comparaciones por eje, inserciones, divisiones y
+    /// recorrido final) para animarlo. Usa un cubo pequeño para que las divisiones se vean.
+    /// </summary>
+    public static SortTrace Trace<T>(T[] data, Comparison<T> comparison, SortDirection direction = SortDirection.Ascendente, int cubeSide = 4)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(comparison);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(data.Length, MaxTraceElements);
+        ArgumentOutOfRangeException.ThrowIfLessThan(cubeSide, 4);
+
+        var comparer = new CountingComparer<T>(comparison, direction);
+        var cube = new Cube<T>(comparer, cubeSide, cubeSide);
+        var steps = new List<CubeStep>();
+        int current = -1;
+
+        void Add(CubeStepKind kind, string text, int z, int y, int x) =>
+            steps.Add(new CubeStep(kind, text, cube.Snapshot(), current, z, y, x,
+                cube.OutputCount, comparer.Count, cube.Movements));
+
+        cube.Trace = Add;
+        var stopwatch = Stopwatch.StartNew();
+
+        for (int i = 0; i < data.Length; i++)
+        {
+            current = i;
+            Add(CubeStepKind.Tomar, $"Se toma el elemento #{i + 1} de la entrada: {DataParser.Format(data[i])}", -1, -1, -1);
+            cube.Insert(data[i]);
+        }
+
+        current = data.Length;
+        var sorted = new T[data.Length];
+        cube.CopyTo(sorted);
+        stopwatch.Stop();
+
+        var stats = new SortStatistics(data.Length, comparer.Count, cube.Movements, stopwatch.ElapsedTicks, cubeSide);
+        Add(CubeStepKind.Terminado,
+            $"Terminado: {stats.Comparisons} comparaciones y {stats.Movements} movimientos", -1, -1, -1);
+
+        var input = new string[data.Length];
+        var output = new string[data.Length];
+        for (int i = 0; i < data.Length; i++)
+        {
+            input[i] = DataParser.Format(data[i]);
+            output[i] = DataParser.Format(sorted[i]);
+        }
+        return new SortTrace(input, output, cubeSide, steps, stats);
+    }
 }
