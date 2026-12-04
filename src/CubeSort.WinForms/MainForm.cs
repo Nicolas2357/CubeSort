@@ -25,7 +25,7 @@ public sealed partial class MainForm : Form
     {
         Text = "CubeSort - Estructura de Datos";
         Font = new Font("Segoe UI", 9.5f);
-        MinimumSize = new Size(960, 600);
+        MinimumSize = new Size(1100, 700);
         StartPosition = FormStartPosition.CenterScreen;
         BuildLayout();
         WireEvents();
@@ -48,9 +48,21 @@ public sealed partial class MainForm : Form
         listas.Controls.Add(_lstOrdenada, 1, 1);
         var stats = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, Padding = new Padding(6) };
         stats.Controls.AddRange([_lblTiempo, _lblComparaciones, _lblMovimientos, _lblCubo, _lblValidacion]);
-        Controls.Add(listas);
-        Controls.Add(stats);
-        Controls.Add(barra);
+        // Pestaña "Ordenar": el control con Dock.Fill se agrega primero para que respete a los demás.
+        var tabOrdenar = new TabPage("Ordenar");
+        tabOrdenar.Controls.Add(listas);
+        tabOrdenar.Controls.Add(stats);
+        tabOrdenar.Controls.Add(barra);
+
+        var tabPasos = new TabPage("Paso a paso");
+        tabPasos.Controls.Add(new StepByStepView { Dock = DockStyle.Fill });
+
+        var tabGraficas = new TabPage("Gráficas");
+        tabGraficas.Controls.Add(new ChartsView { Dock = DockStyle.Fill });
+
+        var tabs = new TabControl { Dock = DockStyle.Fill };
+        tabs.TabPages.AddRange([tabOrdenar, tabPasos, tabGraficas]);
+        Controls.Add(tabs);
     }
 
     private static ComboBox NewCombo<TEnum>(TEnum[] values) where TEnum : struct, Enum
